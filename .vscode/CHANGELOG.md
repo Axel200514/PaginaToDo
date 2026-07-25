@@ -8,6 +8,7 @@ CHANGELOG
 - Automatically clean up and delete completed tasks that are older than 1 hour upon loading the dashboard.
 - Added animated, red-colored warnings encouraging users to export their backups at least ONCE A WEEK.
 - Added breathing/pulsing CSS animations to priority indicators based on their severity (High = fast, Medium = moderate, Low = slow).
+- Fixed a grid layout breaking bug on mobile when paginating or adding tasks by targeting `.scrollTo()` specifically on the `.task-list-container` instead of globally on the document.
 
 [2026-07-25] Performance & Security
 - Implemented smart pagination (max 5 tasks per page) to prevent DOM overloading and optimize rendering speed.

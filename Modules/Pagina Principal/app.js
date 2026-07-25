@@ -161,16 +161,25 @@ function setupEventListeners() {
         renderTasks();
     });
 
+    function scrollToTasks() {
+        const listContainer = document.querySelector('.task-list-container');
+        if (listContainer) {
+            listContainer.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
     if (btnPrevPage) {
         btnPrevPage.addEventListener('click', () => {
             if (currentPage > 1) {
                 currentPage--;
                 renderTasks();
+                scrollToTasks();
             }
         });
         btnNextPage.addEventListener('click', () => {
             currentPage++;
             renderTasks();
+            scrollToTasks();
         });
     }
 
@@ -356,9 +365,9 @@ function handleAddTask(e) {
         }
         
         setTimeout(() => {
-            const filtersContainer = document.querySelector('.filters-container');
-            if (filtersContainer) {
-                filtersContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const listContainer = document.querySelector('.task-list-container');
+            if (listContainer) {
+                listContainer.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }, 150);
     } else {
