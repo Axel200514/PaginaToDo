@@ -95,15 +95,30 @@
 .badge-hogar { color: var(--cat-hogar); background: rgba(245, 158, 11, 0.15); }
 
 
+@keyframes throb {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.8; box-shadow: 0 0 12px currentColor; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
 .priority-indicator {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
 }
-.prio-high { background-color: var(--color-danger); box-shadow: 0 0 8px var(--color-danger); }
-.prio-medium { background-color: var(--color-warning); box-shadow: 0 0 8px var(--color-warning); }
-.prio-low { background-color: var(--color-low); box-shadow: 0 0 8px var(--color-low); }
+.prio-high { color: var(--color-danger); background-color: var(--color-danger); box-shadow: 0 0 8px var(--color-danger); animation: throb 1s infinite ease-in-out; }
+.prio-medium { color: var(--color-warning); background-color: var(--color-warning); box-shadow: 0 0 8px var(--color-warning); animation: throb 2s infinite ease-in-out; }
+.prio-low { color: var(--color-low); background-color: var(--color-low); box-shadow: 0 0 8px var(--color-low); animation: throb 3s infinite ease-in-out; }
+
+@keyframes subtleWarning {
+    0% { opacity: 1; }
+    50% { opacity: 0.6; }
+    100% { opacity: 1; }
+}
+.warning-anim {
+    animation: subtleWarning 2.5s infinite ease-in-out;
+}
 
 
 .aurora-bg {

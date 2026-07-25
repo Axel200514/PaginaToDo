@@ -1,5 +1,14 @@
 CHANGELOG
 
+[2026-07-25] QoL & Calendar Updates
+- Built a custom, premium Javascript Calendar widget with dark glassmorphism styling to replace the native browser date picker.
+- Implemented native browser notifications to remind users of pending tasks for the day.
+- Solved a complex CSS stacking context issue that caused the calendar to render below mobile task list elements.
+- Replaced single-line `<input>` fields with `<textarea>` for goals to allow text wrapping for long tasks without horizontal scrolling.
+- Automatically clean up and delete completed tasks that are older than 1 hour upon loading the dashboard.
+- Added animated, red-colored warnings encouraging users to export their backups at least ONCE A WEEK.
+- Added breathing/pulsing CSS animations to priority indicators based on their severity (High = fast, Medium = moderate, Low = slow).
+
 [2026-07-25] Performance & Security
 - Implemented smart pagination (max 5 tasks per page) to prevent DOM overloading and optimize rendering speed.
 - Added anti-spam debounce logic for task completion: immediate visual feedback with a 0.6s delay before triggering heavy DOM re-renders.

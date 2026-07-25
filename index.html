@@ -22,10 +22,10 @@
     <meta name="twitter:description" content="Organize your life with this premium tasks dashboard.">
     
     <link rel="icon" type="image/jpeg" href="./Styles/Images/favicon.jpg">
-    <link rel="stylesheet" href="./Styles/Variables.css?v=2">
-    <link rel="stylesheet" href="./Styles/Reset.css?v=2">
-    <link rel="stylesheet" href="./Styles/Utilities.css?v=2">
-    <link rel="stylesheet" href="./Styles/Layout.css?v=2">
+    <link rel="stylesheet" href="./Styles/Variables.css?v=3">
+    <link rel="stylesheet" href="./Styles/Reset.css?v=3">
+    <link rel="stylesheet" href="./Styles/Utilities.css?v=3">
+    <link rel="stylesheet" href="./Styles/Layout.css?v=3">
 </head>
 <body class="dark-theme">
 
@@ -85,6 +85,9 @@
                     Import Backup
                     <input type="file" id="input-import-desktop" accept=".json" class="hidden">
                 </label>
+                <p class="warning-anim" style="color: var(--color-warning); font-size: 0.8rem; margin-top: 0.5rem; text-align: center;">
+                    ⚠️ We recommend exporting a backup at least <span style="color: var(--color-danger); font-weight: bold;">ONCE A WEEK</span> to <span style="color: var(--color-danger); font-weight: bold;">AVOID LOSING YOUR PROGRESS</span>.
+                </p>
             </div>
         </aside>
 
@@ -102,7 +105,7 @@
 
             <section class="creation-section glass-panel-inner">
                 <form id="task-form" class="task-form-grid">
-                    <input type="text" id="task-input" placeholder="What great goal do you have today?" autocomplete="off" class="main-input">
+                    <textarea id="task-input" placeholder="What great goal do you have today?" class="main-input" rows="2"></textarea>
                     
                     <div class="form-controls">
                         <div class="custom-dropdown" id="category-dropdown" data-value="Personal">
@@ -129,6 +132,29 @@
                                 <div class="dropdown-option" data-value="low">🟢 Low</div>
                             </div>
                         </div>
+                        
+                        <div class="custom-datepicker" id="task-datepicker">
+                            <div class="calendar-backdrop hidden"></div>
+                            <div class="datepicker-selected">
+                                <span class="selected-date-text">📅 Today</span>
+                            </div>
+                            <div class="datepicker-calendar hidden">
+                                <div class="calendar-header">
+                                    <button type="button" class="btn-cal-prev">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                                    </button>
+                                    <span class="calendar-month-year">...</span>
+                                    <button type="button" class="btn-cal-next">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                    </button>
+                                </div>
+                                <div class="calendar-weekdays">
+                                    <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                                </div>
+                                <div class="calendar-days"></div>
+                            </div>
+                        </div>
+                        
                         <button type="submit" id="btn-add-task" class="btn btn-primary glow-effect">Add Task</button>
                     </div>
                 </form>
@@ -177,7 +203,28 @@
     <div id="edit-modal" class="modal-overlay hidden">
         <div class="modal-content glass-panel">
             <h3>Edit Task</h3>
-            <input type="text" id="edit-task-input" class="main-input" autocomplete="off">
+            <textarea id="edit-task-input" class="main-input" style="margin-bottom: 1rem;" rows="2"></textarea>
+            <div class="custom-datepicker" id="edit-task-datepicker" style="margin-bottom: 1.5rem; width: 100%;">
+                <div class="calendar-backdrop hidden"></div>
+                <div class="datepicker-selected">
+                    <span class="selected-date-text">📅 Today</span>
+                </div>
+                <div class="datepicker-calendar hidden">
+                    <div class="calendar-header">
+                        <button type="button" class="btn-cal-prev">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        </button>
+                        <span class="calendar-month-year">...</span>
+                        <button type="button" class="btn-cal-next">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                    </div>
+                    <div class="calendar-days"></div>
+                </div>
+            </div>
             <div class="modal-actions">
                 <button id="btn-cancel-edit" class="btn btn-secondary">Cancel</button>
                 <button id="btn-save-edit" class="btn btn-primary">Save Changes</button>
@@ -226,8 +273,11 @@
                 </button>
             </div>
             
-            <p style="color: var(--color-text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">
+            <p style="color: var(--color-text-secondary); margin-bottom: 0.5rem; font-size: 0.9rem;">
                 Data is saved locally in this browser. Use these buttons to transfer your data between devices.
+            </p>
+            <p class="warning-anim" style="color: var(--color-warning); font-size: 0.8rem; margin-bottom: 1.5rem;">
+                ⚠️ We recommend exporting a backup at least <span style="color: var(--color-danger); font-weight: bold;">ONCE A WEEK</span> to <span style="color: var(--color-danger); font-weight: bold;">avoid losing your progress</span>.
             </p>
 
             <div style="display: flex; flex-direction: column; gap: 1rem;">
@@ -247,6 +297,6 @@
 
     <div id="toast-container" class="toast-container"></div>
 
-    <script type="module" src="./Modules/Pagina Principal/app.js?v=2"></script>
+    <script type="module" src="./Modules/Pagina Principal/app.js?v=3"></script>
 </body>
 </html>

@@ -40,11 +40,16 @@ const btnTutorial = document.getElementById('btn-tutorial');
 
 let currentEditId = null;
 let tourGuide = null;
+let mainDatePicker = null;
+let editDatePicker = null;
 
 function init() {
     loadTasks();
     renderTasks();
     setupEventListeners();
+    
+    mainDatePicker = new CustomDatePicker('task-datepicker');
+    editDatePicker = new CustomDatePicker('edit-task-datepicker');
     
     tourGuide = new TourGuide();
     
@@ -54,12 +59,63 @@ function init() {
             tourGuide.start();
         }, 1000);
     }
+    
+    setTimeout(() => {
+        requestNotifications();
+        notifyPendingTasks();
+    }, 2000);
+}
+
+function requestNotifications() {
+    if ("Notification" in window) {
+        if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+            Notification.requestPermission();
+        }
+    }
+}
+
+function notifyPendingTasks() {
+    if ("Notification" in window && Notification.permission === "granted") {
+        const todayStr = new Date().toISOString().split('T')[0];
+        const pendingToday = tasks.filter(t => {
+            const taskDate = t.date || (t.createdAt ? t.createdAt.split('T')[0] : '');
+            return !t.completed && taskDate === todayStr;
+        });
+        
+        if (pendingToday.length > 0) {
+            const notif = new Notification("Pro Tasks Reminder", {
+                body: `You have ${pendingToday.length} pending task(s) for today! Let's crush them! 🚀`,
+                icon: './Styles/Images/favicon.jpg'
+            });
+            
+            notif.onclick = function(e) {
+                e.preventDefault();
+                window.focus();
+                this.close();
+            };
+        }
+    }
 }
 
 function setupEventListeners() {
     const btnAddTask = document.getElementById('btn-add-task');
     btnAddTask.addEventListener('click', handleAddTask);
     taskForm.addEventListener('submit', handleAddTask);
+    
+    // Prevent Enter from adding new lines in the textarea, unless Shift is pressed
+    taskInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleAddTask(e);
+        }
+    });
+
+    editTaskInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            btnSaveEdit.click();
+        }
+    });
     
     taskList.addEventListener('click', (e) => {
         const target = e.target;
@@ -72,8 +128,10 @@ function setupEventListeners() {
             deleteTask(id);
         } else if (target.closest('.btn-edit')) {
             currentEditId = id;
-            const currentText = tasks.find(t => t.id === id).text;
-            editTaskInput.value = currentText;
+            const task = tasks.find(t => t.id === id);
+            editTaskInput.value = task.text;
+            const taskDate = task.date || (task.createdAt ? task.createdAt.split('T')[0] : '');
+            editDatePicker.setDate(taskDate);
             editModal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
             editTaskInput.focus();
@@ -187,8 +245,10 @@ function setupEventListeners() {
         });
     });
 
-    document.addEventListener('click', () => {
+    document.addEventListener('click', (e) => {
         customDropdowns.forEach(dropdown => dropdown.classList.remove('open'));
+        if (mainDatePicker && !e.target.closest('#task-datepicker')) mainDatePicker.close();
+        if (editDatePicker && !e.target.closest('#edit-task-datepicker')) editDatePicker.close();
     });
 
     btnCancelEdit.addEventListener('click', () => {
@@ -199,8 +259,9 @@ function setupEventListeners() {
 
     btnSaveEdit.addEventListener('click', () => {
         const newText = editTaskInput.value.trim();
+        const newDate = editDatePicker.value;
         if (newText && currentEditId) {
-            editTask(currentEditId, newText);
+            editTask(currentEditId, newText, newDate);
             showToast('Task updated', 'success');
         }
         editModal.classList.add('hidden');
@@ -212,7 +273,27 @@ function setupEventListeners() {
 function loadTasks() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
-        try { tasks = JSON.parse(saved); } 
+        try { 
+            tasks = JSON.parse(saved); 
+            
+            // Clean up completed tasks older than 1 hour
+            const oneHour = 60 * 60 * 1000;
+            const now = Date.now();
+            let changed = false;
+            
+            tasks = tasks.filter(t => {
+                if (t.completed && t.completedAt) {
+                    if (now - new Date(t.completedAt).getTime() > oneHour) {
+                        changed = true;
+                        return false;
+                    }
+                }
+                return true;
+            });
+            
+            if (changed) saveTasks();
+            
+        } 
         catch (e) { tasks = []; }
     }
 }
@@ -254,6 +335,7 @@ function handleAddTask(e) {
         category,
         priority,
         completed: false,
+        date: mainDatePicker.value || new Date().toISOString().split('T')[0],
         createdAt: new Date().toISOString()
     };
 
@@ -264,6 +346,7 @@ function handleAddTask(e) {
     showToast('Task added', 'success');
     
     taskInput.value = '';
+    mainDatePicker.setDate('');
     
     if (window.innerWidth <= 1050) {
         taskInput.blur();
@@ -287,14 +370,13 @@ function toggleTask(id) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.completed = !task.completed;
-        saveTasks();
-        
-        const taskElement = document.querySelector(`.task-item[data-id="${id}"]`);
-        if (taskElement) {
-            taskElement.classList.toggle('completed', task.completed);
-            const checkbox = taskElement.querySelector('.task-checkbox');
-            if (checkbox) checkbox.disabled = true;
+        if (task.completed) {
+            task.completedAt = new Date().toISOString();
+        } else {
+            delete task.completedAt;
         }
+        
+        saveTasks();
 
         setTimeout(() => {
             renderTasks();
@@ -311,10 +393,11 @@ function deleteTask(id) {
     showToast('Task deleted', 'success');
 }
 
-function editTask(id, newText) {
+function editTask(id, newText, newDate) {
     const task = tasks.find(t => t.id === id);
     if (task) {
         task.text = newText;
+        task.date = newDate || task.date || (task.createdAt ? task.createdAt.split('T')[0] : '');
         saveTasks();
         renderTasks();
     }
@@ -381,7 +464,10 @@ function createTaskElement(task) {
         li.querySelector('.task-checkbox').checked = true;
     }
 
-    const dateStr = new Date(task.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const rawDate = task.date || (task.createdAt ? task.createdAt.split('T')[0] : new Date().toISOString().split('T')[0]);
+    // Fix timezone offset issue when parsing YYYY-MM-DD
+    const dateObj = new Date(rawDate + 'T12:00:00');
+    const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const catClass = `badge-${task.category.toLowerCase().replace(' ', '')}`;
 
     li.querySelector('.task-text').textContent = task.text;
@@ -571,6 +657,121 @@ class TourGuide {
             
             this.tooltip.classList.add('show');
         }, 150);
+    }
+}
+
+class CustomDatePicker {
+    constructor(containerId) {
+        this.container = document.getElementById(containerId);
+        if (!this.container) return;
+        
+        this.selectedEl = this.container.querySelector('.datepicker-selected');
+        this.backdropEl = this.container.querySelector('.calendar-backdrop');
+        this.textEl = this.container.querySelector('.selected-date-text');
+        this.calendarEl = this.container.querySelector('.datepicker-calendar');
+        this.daysContainer = this.container.querySelector('.calendar-days');
+        this.monthYearText = this.container.querySelector('.calendar-month-year');
+        this.btnPrev = this.container.querySelector('.btn-cal-prev');
+        this.btnNext = this.container.querySelector('.btn-cal-next');
+        
+        this.currentDate = new Date(); // Month being viewed
+        this.value = ''; // YYYY-MM-DD selected value
+        
+        this.init();
+    }
+    
+    init() {
+        this.selectedEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.calendarEl.classList.toggle('hidden');
+            this.backdropEl.classList.toggle('hidden');
+            this.container.classList.toggle('open');
+            if (!this.calendarEl.classList.contains('hidden')) {
+                this.renderCalendar();
+            }
+        });
+        
+        this.backdropEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.close();
+        });
+        
+        this.btnPrev.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.currentDate.setMonth(this.currentDate.getMonth() - 1);
+            this.renderCalendar();
+        });
+        
+        this.btnNext.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.currentDate.setMonth(this.currentDate.getMonth() + 1);
+            this.renderCalendar();
+        });
+        
+        this.calendarEl.addEventListener('click', (e) => e.stopPropagation());
+    }
+    
+    close() {
+        this.calendarEl.classList.add('hidden');
+        this.backdropEl.classList.add('hidden');
+        this.container.classList.remove('open');
+    }
+    
+    setDate(dateStr) {
+        this.value = dateStr;
+        if (!dateStr) {
+            this.textEl.textContent = '📅 Today';
+            this.currentDate = new Date();
+        } else {
+            const dateObj = new Date(dateStr + 'T12:00:00');
+            this.textEl.textContent = '📅 ' + dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            this.currentDate = new Date(dateObj);
+        }
+    }
+    
+    renderCalendar() {
+        this.daysContainer.innerHTML = '';
+        
+        const year = this.currentDate.getFullYear();
+        const month = this.currentDate.getMonth();
+        
+        this.monthYearText.textContent = new Date(year, month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        
+        // Blank days for start of month
+        for (let i = 0; i < firstDay; i++) {
+            const blank = document.createElement('div');
+            this.daysContainer.appendChild(blank);
+        }
+        
+        // Render days
+        for (let i = 1; i <= daysInMonth; i++) {
+            const dayDiv = document.createElement('div');
+            dayDiv.className = 'calendar-day';
+            dayDiv.textContent = i;
+            
+            const cellDate = new Date(year, month, i);
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+            
+            if (cellDate < today) {
+                dayDiv.classList.add('disabled-date');
+            } else {
+                dayDiv.addEventListener('click', () => {
+                    this.setDate(dateStr);
+                    this.close();
+                });
+            }
+            
+            if (this.value === dateStr) {
+                dayDiv.classList.add('selected');
+            }
+            
+            this.daysContainer.appendChild(dayDiv);
+        }
     }
 }
 
