@@ -36,12 +36,24 @@ const btnCloseSettings = document.getElementById('btn-close-settings');
 const settingsModal = document.getElementById('settings-modal');
 const statsCard = document.querySelector('.stats-card');
 
+const btnTutorial = document.getElementById('btn-tutorial');
+
 let currentEditId = null;
+let tourGuide = null;
 
 function init() {
     loadTasks();
     renderTasks();
     setupEventListeners();
+    
+    tourGuide = new TourGuide();
+    
+    // Auto-show tutorial on first visit
+    if (!localStorage.getItem('tutorialShown')) {
+        setTimeout(() => {
+            tourGuide.start();
+        }, 1000);
+    }
 }
 
 function setupEventListeners() {
@@ -121,6 +133,12 @@ function setupEventListeners() {
         document.body.style.overflow = '';
     });
 
+    // Tutorial Modal Events
+    if (btnTutorial) {
+        btnTutorial.addEventListener('click', () => {
+            tourGuide.start();
+        });
+    }
     statsCard.addEventListener('click', () => {
         if (window.innerWidth <= 600) {
             statsCard.classList.toggle('expanded');
@@ -438,6 +456,122 @@ function importTasks(e) {
         inputImport.value = '';
     };
     reader.readAsText(file);
+}
+
+class TourGuide {
+    constructor() {
+        this.overlay = document.getElementById('tour-overlay');
+        this.tooltip = document.getElementById('tour-tooltip');
+        this.title = document.getElementById('tour-title');
+        this.text = document.getElementById('tour-text');
+        this.btnNext = document.getElementById('btn-tour-next');
+        this.btnSkip = document.getElementById('btn-tour-skip');
+        
+        this.steps = [
+            {
+                title: "Welcome to Pro Tasks ✨",
+                text: "Let's take a quick interactive tour of your new premium dashboard.",
+                target: null
+            },
+            {
+                title: "Add Goals 🎯",
+                text: "Type your tasks here. You can assign them a category and priority level.",
+                target: () => window.matchMedia('(max-width: 1050px)').matches ? '#btn-toggle-creation' : '#task-form'
+            },
+            {
+                title: "Track Progress 📈",
+                text: "Watch this ring fill up with dopamine as you crush your daily tasks.",
+                target: '.stats-card',
+                shape: 'circle'
+            },
+            {
+                title: "Keep it Safe 💾",
+                text: "Everything is saved in your browser. Use settings to export or import backups.",
+                target: () => !window.matchMedia('(max-width: 1050px)').matches ? '.sidebar-actions' : '#btn-settings'
+            }
+        ];
+        
+        this.currentStep = 0;
+        this.activeElement = null;
+        
+        if (this.btnNext) this.btnNext.addEventListener('click', () => this.next());
+        if (this.btnSkip) this.btnSkip.addEventListener('click', () => this.end());
+    }
+    
+    start() {
+        if (!this.overlay || !this.tooltip) return;
+        this.currentStep = 0;
+        this.overlay.classList.add('show');
+        this.renderStep();
+    }
+    
+    next() {
+        this.currentStep++;
+        if (this.currentStep >= this.steps.length) {
+            this.end();
+        } else {
+            this.renderStep();
+        }
+    }
+    
+    end() {
+        this.overlay.classList.remove('show');
+        this.tooltip.classList.remove('show');
+        this.clearHighlight();
+        localStorage.setItem('tutorialShown', 'true');
+    }
+    
+    clearHighlight() {
+        if (this.activeElement) {
+            this.activeElement.classList.remove('tour-highlight', 'tour-highlight-circle', 'tour-highlight-fallback', 'tour-highlight-static');
+            this.activeElement = null;
+        }
+    }
+    
+    renderStep() {
+        this.clearHighlight();
+        const step = this.steps[this.currentStep];
+        
+        this.title.textContent = step.title;
+        this.text.textContent = step.text;
+        this.btnNext.textContent = this.currentStep === this.steps.length - 1 ? 'Finish' : 'Next';
+        
+        this.tooltip.classList.remove('show');
+        
+        setTimeout(() => {
+            let targetSelector = typeof step.target === 'function' ? step.target() : step.target;
+            
+            if (targetSelector) {
+                this.activeElement = document.querySelector(targetSelector);
+                if (this.activeElement) {
+                    const computedStyle = window.getComputedStyle(this.activeElement);
+                    if (computedStyle.position === 'static') {
+                        this.activeElement.classList.add('tour-highlight-static');
+                    }
+                    this.activeElement.classList.add('tour-highlight');
+                    if (step.shape === 'circle') this.activeElement.classList.add('tour-highlight-circle');
+                    else if (!this.activeElement.style.borderRadius) this.activeElement.classList.add('tour-highlight-fallback');
+                    
+                    const rect = this.activeElement.getBoundingClientRect();
+                    
+                    let top = rect.bottom + 20;
+                    let left = rect.left;
+                    
+                    if (left + 350 > window.innerWidth) left = window.innerWidth - 370;
+                    if (left < 10) left = 10;
+                    if (top + 150 > window.innerHeight) top = rect.top - 180;
+                    
+                    this.tooltip.style.top = `${top}px`;
+                    this.tooltip.style.left = `${left}px`;
+                }
+            } else {
+                this.tooltip.style.top = `${(window.innerHeight - 200) / 2}px`;
+                this.tooltip.style.left = `${(window.innerWidth - Math.min(350, window.innerWidth - 20)) / 2}px`;
+            }
+            
+            this.tooltip.classList.add('show');
+        }, 150);
+    }
 }
 
 init();

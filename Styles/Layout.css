@@ -879,3 +879,59 @@ body {
 .pulse-animation {
     animation: pulseSubtle 3s infinite ease-in-out;
 }
+
+/* Interactive Tour Engine */
+.tour-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 9998;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tour-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.tour-highlight {
+    z-index: 9999 !important;
+    box-shadow: 0 0 0 4px var(--color-accent-start), 0 0 20px rgba(139, 92, 246, 0.5) !important;
+    border-radius: var(--radius-md);
+    transition: box-shadow 0.3s ease;
+    pointer-events: none; /* User shouldn't click the element while touring */
+}
+
+.tour-highlight-static {
+    position: relative !important;
+}
+
+.tour-highlight.circle {
+    border-radius: 50% !important;
+}
+
+.tour-tooltip {
+    position: absolute;
+    background: var(--color-bg-panel);
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.1);
+    z-index: 10000;
+    width: 90%;
+    max-width: 350px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px) scale(0.95);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tour-tooltip.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}

@@ -53,9 +53,14 @@
                     </div>
                     <h1 style="font-size: 1.5rem; font-weight: 800; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0;">Pro Tasks</h1>
                 </div>
-                <button id="btn-settings" class="btn-icon pulse-animation" title="Export / Import Data">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                </button>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button id="btn-tutorial" class="btn-icon pulse-animation" title="Tutorial / Help">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    </button>
+                    <button id="btn-settings" class="btn-icon pulse-animation" title="Export / Import Data">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    </button>
+                </div>
             </div>
 
             <div class="stats-card glass-panel-inner">
@@ -156,6 +161,17 @@
                 </div>
             </div>
         </main>
+        
+        <!-- Interactive Tour Engine -->
+        <div id="tour-overlay" class="tour-overlay"></div>
+        <div id="tour-tooltip" class="tour-tooltip glass-panel">
+            <h3 id="tour-title" style="margin-bottom: 0.5rem;"></h3>
+            <p id="tour-text" style="color: var(--color-text-secondary); margin-bottom: 1.5rem; line-height: 1.5; font-size: 0.95rem;"></p>
+            <div class="modal-actions" style="justify-content: space-between;">
+                <button id="btn-tour-skip" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Skip</button>
+                <button id="btn-tour-next" class="btn btn-primary" style="padding: 0.5rem 1.5rem;">Next</button>
+            </div>
+        </div>
     </div>
 
     <div id="edit-modal" class="modal-overlay hidden">
@@ -227,6 +243,7 @@
             </div>
         </div>
     </div>
+
 
     <div id="toast-container" class="toast-container"></div>
 
