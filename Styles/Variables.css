@@ -1,0 +1,75 @@
+@font-face {
+    font-family: 'Outfit';
+    src: url('./Fonts/Outfit-Light.ttf') format('truetype');
+    font-weight: 300;
+}
+@font-face {
+    font-family: 'Outfit';
+    src: url('./Fonts/Outfit-Regular.ttf') format('truetype');
+    font-weight: 400;
+}
+@font-face {
+    font-family: 'Outfit';
+    src: url('./Fonts/Outfit-SemiBold.ttf') format('truetype');
+    font-weight: 600;
+}
+@font-face {
+    font-family: 'Outfit';
+    src: url('./Fonts/Outfit-ExtraBold.ttf') format('truetype');
+    font-weight: 800;
+}
+
+:root {
+    
+    --color-bg-base: #060913;
+    
+    
+    --color-blob-1: #4f46e5; 
+    --color-blob-2: #db2777; 
+    --color-blob-3: #0ea5e9; 
+    
+    
+    --color-accent-start: #8b5cf6;
+    --color-accent-end: #3b82f6;
+    --gradient-primary: linear-gradient(135deg, var(--color-accent-start), var(--color-accent-end));
+    
+    
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #cbd5e1; 
+    --color-text-muted: #94a3b8; 
+    
+    
+    --color-border: rgba(255, 255, 255, 0.06);
+    --color-glass-bg: rgba(15, 23, 42, 0.4);
+    --color-glass-inner: rgba(255, 255, 255, 0.03);
+    --color-glass-hover: rgba(255, 255, 255, 0.05);
+    
+    
+    --color-success: #10b981;
+    --color-danger: #ef4444;
+    --color-warning: #f59e0b;
+    --color-low: #10b981;
+    
+    
+    --cat-trabajo: #3b82f6;
+    --cat-personal: #ec4899;
+    --cat-estudio: #8b5cf6;
+    --cat-hogar: #f59e0b;
+
+    
+    --font-primary: 'Outfit', sans-serif;
+    
+    
+    --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    --shadow-glow: 0 0 20px rgba(139, 92, 246, 0.4);
+    
+    
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-full: 9999px;
+    
+    
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}

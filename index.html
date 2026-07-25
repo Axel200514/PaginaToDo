@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Pro Tasks Dashboard - Your Daily Goals Manager</title>
+    <meta name="description" content="Pro Tasks Dashboard is an advanced web application to manage your daily tasks, priorities, and categories with a premium design. Save your data securely.">
+    <meta name="keywords" content="to-do list, tasks, time management, productivity, dashboard, organizer, goals, planner">
+    <meta name="author" content="Pro Tasks Creator">
+    <meta name="robots" content="index, follow">
+    
+    <meta property="og:title" content="Pro Tasks Dashboard - Your Daily Goals Manager">
+    <meta property="og:description" content="Organize your life with this premium dashboard. No external databases, everything stays in your browser.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="./Styles/Images/MN.png">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Pro Tasks Dashboard">
+    <meta name="twitter:description" content="Organize your life with this premium tasks dashboard.">
+    
+    <link rel="icon" type="image/jpeg" href="./Styles/Images/favicon.jpg">
+    <link rel="stylesheet" href="./Styles/Variables.css">
+    <link rel="stylesheet" href="./Styles/Reset.css">
+    <link rel="stylesheet" href="./Styles/Utilities.css">
+    <link rel="stylesheet" href="./Styles/Layout.css">
+</head>
+<body class="dark-theme">
+
+    <div class="aurora-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="dashboard-container glass-panel">
+        
+        <aside class="dashboard-sidebar">
+            <div class="brand">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div class="brand-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="url(#brand-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <defs>
+                                <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#8b5cf6" />
+                                    <stop offset="100%" stop-color="#3b82f6" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+                        </svg>
+                    </div>
+                    <h2>Pro Tasks</h2>
+                </div>
+                <button id="btn-settings" class="btn-icon pulse-animation" title="Export / Import Data">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                </button>
+            </div>
+
+            <div class="stats-card glass-panel-inner">
+                <h3>Daily Progress</h3>
+                <div class="progress-ring-container">
+                    <svg class="progress-ring" width="120" height="120">
+                        <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="transparent" r="52" cx="60" cy="60"/>
+                        <circle class="progress-ring__circle" id="progress-circle" stroke="url(#brand-grad)" stroke-width="8" fill="transparent" r="52" cx="60" cy="60"/>
+                    </svg>
+                    <div class="progress-text" id="progress-text">0%</div>
+                </div>
+                <p class="subtitle" id="task-stats">0 pending, 0 completed</p>
+            </div>
+
+            <div class="sidebar-actions">
+                <button id="btn-export-desktop" class="btn btn-secondary w-full">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Export Backup
+                </button>
+                <label for="input-import-desktop" class="btn btn-secondary w-full">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Import Backup
+                    <input type="file" id="input-import-desktop" accept=".json" class="hidden">
+                </label>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+            
+            <header class="topbar">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="search-input" placeholder="Search tasks...">
+                </div>
+                <button id="btn-toggle-creation" class="btn btn-primary glow-effect mobile-only" style="display: none;" title="Add Goal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+            </header>
+
+            <section class="creation-section glass-panel-inner">
+                <form id="task-form" class="task-form-grid">
+                    <input type="text" id="task-input" placeholder="What great goal do you have today?" autocomplete="off" class="main-input">
+                    
+                    <div class="form-controls">
+                        <div class="custom-dropdown" id="category-dropdown" data-value="Personal">
+                            <div class="dropdown-selected">
+                                <span class="selected-text">👤 Personal</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </div>
+                            <div class="dropdown-options glass-panel-inner">
+                                <div class="dropdown-option" data-value="Work">🏢 Work</div>
+                                <div class="dropdown-option active" data-value="Personal">👤 Personal</div>
+                                <div class="dropdown-option" data-value="Study">📚 Study</div>
+                                <div class="dropdown-option" data-value="Home">🏠 Home</div>
+                            </div>
+                        </div>
+
+                        <div class="custom-dropdown" id="priority-dropdown" data-value="medium">
+                            <div class="dropdown-selected">
+                                <span class="selected-text">🟡 Medium</span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </div>
+                            <div class="dropdown-options glass-panel-inner">
+                                <div class="dropdown-option" data-value="high">🔴 High Priority</div>
+                                <div class="dropdown-option active" data-value="medium">🟡 Medium</div>
+                                <div class="dropdown-option" data-value="low">🟢 Low</div>
+                            </div>
+                        </div>
+                        <button type="submit" id="btn-add-task" class="btn btn-primary glow-effect">Add Task</button>
+                    </div>
+                </form>
+            </section>
+
+            <div class="filters-container">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="pending">Pending</button>
+                <button class="filter-btn" data-filter="completed">Completed</button>
+            </div>
+
+            <div class="task-list-container">
+                <ul id="task-list" class="task-list">
+                </ul>
+                
+                <div id="pagination-controls" class="pagination-controls" style="display: none;">
+                    <button id="btn-prev-page" class="btn btn-secondary">Previous</button>
+                    <span id="page-indicator">1 / 1</span>
+                    <button id="btn-next-page" class="btn btn-secondary">Next</button>
+                </div>
+
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">🚀</div>
+                    <h3>All clear</h3>
+                    <p>You have no pending tasks. Time to rest or plan something new!</p>
+                </div>
+
+                <div class="copyright-notice" style="margin-top: auto; text-align: center; padding-top: 2rem; padding-bottom: 1rem; color: var(--color-text-muted); font-size: 0.85rem; width: 100%;">
+                    &copy; 2026 Developed by <a href="https://github.com/Axel200514" target="_blank" style="color: var(--color-accent-start); text-decoration: none; font-weight: 600; transition: color 0.3s;" onmouseover="this.style.color='var(--color-accent-end)'" onmouseout="this.style.color='var(--color-accent-start)'">Axel200514</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="edit-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <h3>Edit Task</h3>
+            <input type="text" id="edit-task-input" class="main-input" autocomplete="off">
+            <div class="modal-actions">
+                <button id="btn-cancel-edit" class="btn btn-secondary">Cancel</button>
+                <button id="btn-save-edit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <template id="task-template">
+        <li class="task-item">
+            <label class="task-checkbox-container">
+                <input type="checkbox" class="task-checkbox">
+                <div class="checkmark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+            </label>
+            
+            <div class="task-content">
+                <span class="task-text"></span>
+                <div class="task-meta">
+                    <div class="priority-indicator" title="Priority"></div>
+                    <span class="badge category-badge"></span>
+                    <span class="task-date">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> 
+                        <span class="date-text"></span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="task-actions">
+                <button class="btn-icon btn-edit" title="Edit task">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button class="btn-icon btn-delete" title="Delete task">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                </button>
+            </div>
+        </li>
+    </template>
+
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3>Settings and Backup</h3>
+                <button id="btn-close-settings" class="btn-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <p style="color: var(--color-text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">
+                Data is saved locally in this browser. Use these buttons to transfer your data between devices.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <button id="btn-export" class="btn btn-secondary w-full" style="justify-content: flex-start;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Export Backup (JSON File)
+                </button>
+                <label for="input-import" class="btn btn-secondary w-full" style="justify-content: flex-start; cursor: pointer;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Import Backup (Upload JSON)
+                    <input type="file" id="input-import" accept=".json" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script type="module" src="./Modules/Pagina Principal/app.js"></script>
+</body>
+</html>
